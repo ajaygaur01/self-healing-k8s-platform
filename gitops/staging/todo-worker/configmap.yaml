@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-worker-config
+data:
+  PORT: "8081"
+  KAFKA_BROKERS: "todo-kafka-kafka-bootstrap.data.svc.cluster.local:9092"
+  KAFKA_TOPIC: "todos"
+  PROCESSING_DELAY_MS: "0"
+  DATABASE_URL: "postgres://todo:todopass@todo-postgres-rw.data.svc.cluster.local:5432/todos"
