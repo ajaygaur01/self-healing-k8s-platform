@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: staging-apps
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://github.com/ajaygaur01/self-healing-k8s-platform.git
+        revision: main
+        directories:
+          - path: gitops/staging/*
+  template:
+    metadata:
+      name: "staging-{{path.basename}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/ajaygaur01/self-healing-k8s-platform.git
+        targetRevision: main
+        path: "{{path}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: staging
+      syncPolicy:
+        automated:
+          prune: true      # Deletes cluster resources if you delete the file from Git
+          selfHeal: true   # Reverts manual kubectl edits back to Git state
+        syncOptions:
+          - CreateNamespace=true
