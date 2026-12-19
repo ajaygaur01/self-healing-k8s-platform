@@ -97,7 +97,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Tag and push immutable image to GHCR
-        id: push
+        id: push_again
         run: |
           IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ github.sha }}"
           docker tag "local/${{ matrix.service }}:${{ github.sha }}" "$IMAGE"
