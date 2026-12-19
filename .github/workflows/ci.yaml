@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
 
 env:
   REGISTRY: ghcr.io
@@ -105,4 +106,12 @@ jobs:
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
           echo "image_digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "Pushed digest: $DIGEST"
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Sign image digest keyless with Cosign
+        env:
+          DIGEST: ${{ steps.push.outputs.image_digest }}
+        run: cosign sign --yes "$DIGEST"
 
