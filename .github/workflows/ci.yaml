@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "apps/**"
-      - ".github/workflows/ci.yml"
+      - ".github/workflows/ci.yaml"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,8 @@ jobs:
         run: |
           npm --prefix apps/${{ matrix.service }} ci
           npm --prefix apps/${{ matrix.service }} test
-            - name: Set up Docker Buildx
+
+      - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
       - name: Build local image for security gate
@@ -51,4 +52,4 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-    
+
