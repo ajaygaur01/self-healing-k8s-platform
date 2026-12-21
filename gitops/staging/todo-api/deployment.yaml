@@ -26,6 +26,12 @@ spec:
           envFrom:
             - configMapRef:
                 name: todo-api-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: todo-db-secret
+                  key: DATABASE_URL
           resources:
             requests:
               cpu: "100m"

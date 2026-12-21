@@ -13,3 +13,12 @@ services:
     volumes:
       - "./.localstack:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      default: {}
+      kind:
+        aliases:
+          - localstack-aws
+
+networks:
+  kind:
+    external: true
