@@ -19,7 +19,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: todo-worker
-          image: todo-worker:dev
+          image: ghcr.io/ajaygaur01/todo-worker@sha256:8a323c23fffc2c41ea4ceafab5c2a4cd8d5bb006dbe9f6e8ebfa6335e06e5a75
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081

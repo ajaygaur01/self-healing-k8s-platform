@@ -19,7 +19,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: todo-api
-          image: todo-api:dev
+          image: ghcr.io/ajaygaur01/todo-api@sha256:6888aa228421c6563cfb72b66efc8e00e0d982ba6f076f7498a125f24bae33bd
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
