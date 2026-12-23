@@ -1,0 +1,22 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: todo-postgres
+  namespace: data
+spec:
+  instances: 2
+  storage:
+    size: 1Gi
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+  bootstrap:
+    initdb:
+      database: todos
+      owner: todo
+      secret:
+        name: todo-pg-app-secret
