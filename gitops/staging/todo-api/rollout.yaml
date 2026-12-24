@@ -57,7 +57,7 @@ spec:
                   name: todo-db-secret
                   key: DATABASE_URL
             - name: ERROR_RATE
-              value: "0.0"
+              value: "0.5"
           resources:
             requests:
               cpu: "100m"
