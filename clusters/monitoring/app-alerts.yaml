@@ -1,0 +1,87 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: todo-platform-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: todo-staging.rules
+      interval: 30s
+      rules:
+        - alert: TodoPodCrashLooping
+          expr: |
+            max by (namespace, pod, container) (
+              kube_pod_container_status_waiting_reason{namespace="staging", reason="CrashLoopBackOff"}
+            ) > 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} is in CrashLoopBackOff"
+            description: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} has been CrashLoopBackOff for over 1 minute."
+
+        - alert: TodoContainerRestartsHigh
+          expr: |
+            sum by (namespace, pod, container) (
+              increase(kube_pod_container_status_restarts_total{namespace="staging"}[10m])
+            ) >= 2
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Frequent restarts on {{ $labels.pod }}"
+            description: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} restarted at least twice in the last 10 minutes."
+
+        - alert: TodoDeploymentReplicasUnavailable
+          expr: |
+            (
+              kube_deployment_spec_replicas{namespace="staging"}
+              - kube_deployment_status_replicas_available{namespace="staging"}
+            ) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Deployment {{ $labels.deployment }} has unavailable replicas"
+            description: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} has had fewer available replicas than desired for over 2 minutes."
+
+        - alert: TodoTargetDown
+          expr: |
+            up{namespace="staging", job=~".*todo-(api|worker).*"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Prometheus scrape target down: {{ $labels.job }}"
+            description: "Target {{ $labels.instance }} in job {{ $labels.job }} has been unreachable for over 1 minute."
+
+        - alert: TodoApiHighErrorRate
+          expr: |
+            (
+              sum(rate(http_request_duration_seconds_count{namespace="staging", route!~"/healthz|/metrics", status_code=~"5.."}[2m]))
+              /
+              sum(rate(http_request_duration_seconds_count{namespace="staging", route!~"/healthz|/metrics"}[2m]))
+            ) > 0.05
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "todo-api 5xx error rate above 5%"
+            description: "More than 5% of non-probe API requests in staging returned 5xx over the last 2 minutes."
+
+        - alert: TodoApiHighLatencyP95
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(http_request_duration_seconds_bucket{namespace="staging", route!~"/healthz|/metrics"}[5m])
+              )
+            ) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "todo-api p95 latency above 500ms"
+            description: "95th-percentile latency for non-probe API routes in staging exceeded 0.5s over the last 5 minutes."
