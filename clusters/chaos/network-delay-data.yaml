@@ -1,0 +1,24 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: delay-api-to-data
+  namespace: chaos-mesh
+spec:
+  action: delay
+  mode: all
+  duration: "3m"
+  selector:
+    namespaces:
+      - staging
+    labelSelectors:
+      app: todo-api
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - data
+  delay:
+    latency: "600ms"
+    correlation: "0"
+    jitter: "50ms"
