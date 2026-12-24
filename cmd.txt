@@ -1,3 +1,10 @@
 kubectl port-forward -n argocd svc/argocd-server 8443:443
 abmzQbY3poLn62R6
-h
+
+
+ kubectl port-forward -n monitoring \
+          svc/monitoring-kube-prometheus-prometheus 9091:9090
+
+
+          ─ajay at cachyos-x8664 in ~ 
+╰─❯ kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80

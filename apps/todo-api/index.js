@@ -47,7 +47,7 @@ function createTodoEvent(title, id = crypto.randomUUID(), createdAt = new Date()
   return { id, title, createdAt: createdAt.toISOString() };
 }
 
-function createApp({ producer, pool, errorRate = 0, kafkaTopic = 'todos' }) {
+function createApp({ producer, pool, errorRate = 0, kafkaTopic = 'todos', logger = console }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -60,6 +60,9 @@ function createApp({ producer, pool, errorRate = 0, kafkaTopic = 'todos' }) {
       };
       httpRequestsTotal.inc(labels);
       stopTimer(labels);
+      if (req.path !== '/healthz' && req.path !== '/metrics') {
+        logger.log(JSON.stringify({ event: 'http_request', ...labels }));
+      }
     });
     next();
   });

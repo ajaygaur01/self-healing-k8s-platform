@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createTodoEvent, parseConfig } = require('./index');
+const { createApp, createTodoEvent, parseConfig } = require('./index');
 
 test('parseConfig splits brokers and applies documented defaults', () => {
   const config = parseConfig({
@@ -25,4 +25,34 @@ test('createTodoEvent returns the Kafka event shape', () => {
     title: 'Write tests',
     createdAt: '2026-01-02T03:04:05.000Z',
   });
+});
+
+test('createApp logs application requests but skips health and metrics endpoints', async () => {
+  const logs = [];
+  const app = createApp({
+    producer: { send: async () => {} },
+    pool: { query: async () => ({ rows: [] }) },
+    logger: { log: (line) => logs.push(JSON.parse(line)) },
+  });
+  const server = app.listen(0);
+
+  try {
+    const address = server.address();
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    await fetch(`${baseUrl}/healthz`);
+    await fetch(`${baseUrl}/metrics`);
+    await fetch(`${baseUrl}/todos`);
+
+    assert.deepEqual(logs, [{
+      event: 'http_request',
+      method: 'GET',
+      route: '/todos',
+      status_code: '200',
+    }]);
+  } finally {
+    await new Promise((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  }
 });
