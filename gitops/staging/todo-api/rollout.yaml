@@ -1,14 +1,38 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: todo-api
   labels:
     app: todo-api
 spec:
   replicas: 2
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
       app: todo-api
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 1m
+        - analysis:
+            templates:
+              - templateName: todo-api-success-rate
+        - setWeight: 50
+        - pause:
+            duration: 1m
+        - analysis:
+            templates:
+              - templateName: todo-api-success-rate
+        - setWeight: 100
+        - pause:
+            duration: 1m
+        - analysis:
+            templates:
+              - templateName: todo-api-success-rate
   template:
     metadata:
       labels:
@@ -32,6 +56,8 @@ spec:
                 secretKeyRef:
                   name: todo-db-secret
                   key: DATABASE_URL
+            - name: ERROR_RATE
+              value: "0.0"
           resources:
             requests:
               cpu: "100m"

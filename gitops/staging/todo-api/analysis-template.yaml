@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: todo-api-success-rate
+spec:
+  metrics:
+    - name: success-rate
+      interval: 20s
+      count: 3
+      initialDelay: 20s
+      failureLimit: 1
+      successCondition: result[0] >= 0.95
+      failureCondition: result[0] < 0.95
+      provider:
+        prometheus:
+          address: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+          query: |
+            1 - (
+              (sum(rate(http_request_duration_seconds_count{namespace="staging", job="todo-api", route!~"/healthz|/metrics", status_code=~"5.."}[2m])) or vector(0))
+              /
+              clamp_min(
+                (sum(rate(http_request_duration_seconds_count{namespace="staging", job="todo-api", route!~"/healthz|/metrics"}[2m])) or vector(0)),
+                0.0001
+              )
+            )

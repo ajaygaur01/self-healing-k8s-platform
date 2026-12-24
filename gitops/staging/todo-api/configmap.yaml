@@ -6,4 +6,3 @@ data:
   PORT: "8080"
   KAFKA_BROKERS: "todo-kafka-kafka-bootstrap.data.svc.cluster.local:9092"
   KAFKA_TOPIC: "todos"
-  ERROR_RATE: "0.0"
